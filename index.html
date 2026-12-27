@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10243a">
+<meta name="description" content="AI Mine Planning Assistant - offline-first engineering calculator MVP">
+<link rel="manifest" href="manifest.webmanifest">
+<title>AI Mine Planning Assistant</title>
+<style>
+:root{--navy:#10243a;--navy2:#183b5b;--teal:#1c9b8a;--bg:#f2f5f8;--card:#fff;--ink:#182534;--muted:#687789;--line:#dce4eb;--warn:#fff3d6;--danger:#ffe7e7;--ok:#e3f5ee}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:white;padding:20px 16px 16px;position:sticky;top:0;z-index:5}
+.head{max-width:980px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:18px;font-weight:800;letter-spacing:.2px}.sub{font-size:12px;color:#c8d7e5}
+main{max-width:980px;margin:0 auto;padding:16px 14px 90px}
+.tabs{display:flex;gap:8px;overflow:auto;padding:12px 0 4px;scrollbar-width:none}
+.tabs button{white-space:nowrap;border:1px solid var(--line);background:white;color:var(--navy);border-radius:999px;padding:9px 14px;font-weight:700}
+.tabs button.active{background:var(--teal);border-color:var(--teal);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #152b3c0a}
+h2{font-size:19px;margin:0 0 4px}h3{font-size:15px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.metric{background:#f5f8fa;border-radius:12px;padding:12px}.metric small{display:block;color:var(--muted)}.metric strong{font-size:22px;display:block;margin-top:3px;overflow-wrap:anywhere}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}
+input,select,textarea{width:100%;border:1px solid #cbd6df;border-radius:10px;padding:11px 12px;font:inherit;background:white;color:var(--ink);min-height:44px}
+input:focus,select:focus,textarea:focus{outline:2px solid #9bd8ce;border-color:var(--teal)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button.primary,button.secondary,button.danger{border:0;border-radius:10px;padding:11px 14px;font-weight:750;min-height:44px;cursor:pointer}
+button.primary{background:var(--teal);color:white}button.secondary{background:#e8eef3;color:var(--navy)}button.danger{background:#a83232;color:white}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.note{padding:11px 12px;border-radius:10px;background:var(--warn);font-size:13px;margin:10px 0}
+.success{background:var(--ok)}.dangerbox{background:var(--danger)}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:620px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#f1f5f8;color:#31465b}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
+.empty{padding:18px;text-align:center;color:var(--muted);font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+.hidden{display:none!important}
+@media(min-width:700px){.grid.kpis{grid-template-columns:repeat(4,1fr)}main{padding-top:20px}.card{padding:20px}}
+</style>
+</head>
+<body>
+<header><div class="head"><div><div class="brand">⛏ AI MINE PLANNING</div><div class="sub">Engineering Assistant · MVP 0.1 · Offline-first</div></div><div class="sub" id="status">Lokal</div></div></header>
+<main>
+<div class="tabs" role="tablist">
+<button class="active" data-tab="home">Dashboard</button><button data-tab="ob">OB Calculator</button><button data-tab="coal">Coal Calculator</button><button data-tab="recon">Plan vs Actual</button><button data-tab="data">Data & Backup</button>
+</div>
+
+<section id="home" class="panel active">
+ <div class="card"><h2>Engineering Control Center</h2><div class="muted">Ringkasan data yang tersimpan di perangkat ini.</div></div>
+ <div class="grid kpis">
+  <div class="metric"><small>Total OB tersimpan</small><strong id="kpiOb">0 BCM</strong></div>
+  <div class="metric"><small>Coal tonnage tersimpan</small><strong id="kpiCoal">0 ton</strong></div>
+  <div class="metric"><small>Strip ratio gabungan</small><strong id="kpiSr">—</strong></div>
+  <div class="metric"><small>Record tersimpan</small><strong id="kpiCount">0</strong></div>
+ </div>
+ <div class="card"><h3>Alur kerja MVP</h3>
+  <ol><li>Hitung volume OB di MineScape 5.x, lalu catat hasil volume pada modul OB.</li><li>Masukkan volume coal dan density yang disetujui perusahaan.</li><li>Catat plan dan actual untuk periode serta pit yang sama.</li><li>Ekspor CSV sebagai backup atau bahan review.</li></ol>
+  <div class="note">Batasan penting: MVP ini menghitung dan merekap nilai volume yang dimasukkan atau diimpor. Ini belum membaca geometri DXF/DWG/DTM atau menghitung triangulasi secara langsung.</div>
+ </div>
+ <div class="card"><h3>Catatan engineering</h3><div class="muted">Pastikan periode, pit, batas poligon, datum, sistem koordinat, surface, metode volume, basis density, dan recovery factor konsisten. Hasil AI/aplikasi wajib diverifikasi engineer berwenang.</div></div>
+</section>
+
+<section id="ob" class="panel">
+ <div class="card"><h2>OB Volume Calculator</h2><div class="muted">Input hasil surface-to-surface dari MineScape atau metode yang disetujui.</div>
+ <form id="obForm">
+  <div class="row"><div><label>Periode</label><input id="obPeriod" placeholder="2026-12" required></div><div><label>Pit</label><input id="obPit" placeholder="Pit A" required></div></div>
+  <div class="row"><div><label>Surface atas</label><input id="obTop" placeholder="Original Topography"></div><div><label>Surface bawah</label><input id="obBottom" placeholder="Pit Design"></div></div>
+  <div class="row"><div><label>Area (ha)</label><input id="obArea" type="number" min="0" step="any"></div><div><label>Volume OB (BCM)</label><input id="obVolume" type="number" min="0" step="any" required></div></div>
+  <label>Metode / referensi file</label><input id="obRef" placeholder="Surface to Surface · file export">
+  <label>Catatan</label><textarea id="obNote" rows="2" placeholder="Catatan batas desain, tanggal survey, dll."></textarea>
+  <div class="actions"><button class="primary" type="submit">Simpan OB</button><button class="secondary" type="reset">Bersihkan</button></div>
+ </form></div>
+ <div class="card"><h3>Riwayat OB</h3><div id="obTable"></div></div>
+</section>
+
+<section id="coal" class="panel">
+ <div class="card"><h2>Coal Volume & Tonnage</h2><div class="muted">Tonase = volume × density × recovery factor (jika diterapkan).</div>
+ <form id="coalForm">
+  <div class="row"><div><label>Periode</label><input id="cPeriod" placeholder="2026-12" required></div><div><label>Pit</label><input id="cPit" placeholder="Pit A" required></div></div>
+  <div class="row"><div><label>Seam</label><input id="cSeam" placeholder="Seam A" required></div><div><label>Metode</label><select id="cMethod"><option>Roof-Floor</option><option>Block Model</option><option>Other</option></select></div></div>
+  <div class="row"><div><label>Coal volume (m³)</label><input id="cVolume" type="number" min="0" step="any" required></div><div><label>Density (ton/m³)</label><input id="cDensity" type="number" min="0" step="any" required></div></div>
+  <div class="row"><div><label>Recovery factor (%)</label><input id="cRecovery" type="number" min="0" max="100" step="any" placeholder="100"></div><div><label>Basis density</label><select id="cBasis"><option>Insitu</option><option>As received</option><option>Other / sesuai standar</option></select></div></div>
+  <label>Referensi / catatan</label><input id="cRef" placeholder="Nama file, model, atau catatan">
+  <div class="note">Gunakan density dan recovery factor sesuai standar serta basis rekonsiliasi perusahaan. Jangan menganggap recovery factor 100% sebagai default operasional tanpa konfirmasi.</div>
+  <div class="actions"><button class="primary" type="submit">Hitung & Simpan Coal</button><button class="secondary" type="reset">Bersihkan</button></div>
+ </form></div>
+ <div class="card"><h3>Riwayat Coal</h3><div id="coalTable"></div></div>
+</section>
+
+<section id="recon" class="panel">
+ <div class="card"><h2>Plan vs Actual</h2><div class="muted">Masukkan data dengan periode, pit, dan batas area yang sebanding.</div>
+ <form id="reconForm">
+  <div class="row"><div><label>Periode</label><input id="rPeriod" placeholder="2026-12" required></div><div><label>Pit</label><input id="rPit" placeholder="Pit A" required></div></div>
+  <div class="row"><div><label>OB plan (BCM)</label><input id="rObPlan" type="number" min="0" step="any" required></div><div><label>OB actual (BCM)</label><input id="rObActual" type="number" min="0" step="any" required></div></div>
+  <div class="row"><div><label>Coal plan (ton)</label><input id="rCoalPlan" type="number" min="0" step="any" required></div><div><label>Coal actual (ton)</label><input id="rCoalActual" type="number" min="0" step="any" required></div></div>
+  <div class="actions"><button class="primary" type="submit">Simpan rekonsiliasi</button><button class="secondary" type="reset">Bersihkan</button></div>
+ </form></div>
+ <div class="card"><h3>Riwayat Plan vs Actual</h3><div id="reconTable"></div></div>
+</section>
+
+<section id="data" class="panel">
+ <div class="card"><h2>Data & Backup</h2><p class="muted">Data disimpan di penyimpanan lokal browser pada perangkat ini. Tidak ada sinkronisasi cloud pada MVP.</p>
+ <div class="actions"><button class="primary" id="exportAll">Ekspor backup JSON</button><button class="secondary" id="exportCsv">Ekspor ringkasan CSV</button></div>
+ <label>Impor backup JSON dari aplikasi</label><input type="file" id="importJson" accept=".json,application/json">
+ <label>Impor CSV OB (opsional)</label><input type="file" id="importOb" accept=".csv,text/csv">
+ <label>Impor CSV Coal (opsional)</label><input type="file" id="importCoal" accept=".csv,text/csv">
+ <div class="note">Simpan backup secara berkala. Menghapus data browser, mengganti perangkat, atau uninstall browser dapat menghilangkan data lokal. Ekspor backup sebelum melakukan tindakan tersebut.</div>
+ <div class="actions"><button class="danger" id="clearAll">Hapus seluruh data lokal</button></div>
+ </div>
+ <div class="card"><h3>Skema CSV</h3><p class="muted">Header OB: period,pit,topSurface,bottomSurface,areaHa,volumeBcm,method,reference,note</p><p class="muted">Header Coal: period,pit,seam,method,volumeM3,density,recoveryFactor,basis,reference</p></div>
+ <div class="card"><h3>Versi aplikasi</h3><p class="muted">MVP 0.1 · kalkulasi ringkasan · penyimpanan lokal · ekspor/impor CSV/JSON. Integrasi langsung MineScape, pembacaan DXF/DWG, geometri triangulasi, akun tim, dan AI cloud belum diaktifkan.</p></div>
+</section>
+<footer>AI Mine Planning Assistant · MVP 0.1 · Validasi engineering tetap wajib.</footer>
+</main>
+<script>
+const KEY='aimpa_mvp_01';
+let db={ob:[],coal:[],recon:[]};
+const $=id=>document.getElementById(id);
+const num=v=>Number(v||0);
+const fmt=(v,d=2)=>Number(v||0).toLocaleString('id-ID',{maximumFractionDigits:d,minimumFractionDigits:0});
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&typeof x==='object')db={ob:x.ob||[],coal:x.coal||[],recon:x.recon||[]};}catch(e){alert('Data lokal tidak dapat dibaca. Ekspor backup lama jika tersedia.');}render();}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render();}
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function table(headers,rows){if(!rows.length)return '<div class="empty">Belum ada data.</div>';return '<div class="tablewrap"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';}
+function render(){
+ $('kpiOb').textContent=fmt(db.ob.reduce((s,x)=>s+x.volumeBcm,0))+' BCM';
+ $('kpiCoal').textContent=fmt(db.coal.reduce((s,x)=>s+x.tonnes,0))+' ton';
+ const ob=db.ob.reduce((s,x)=>s+x.volumeBcm,0), coal=db.coal.reduce((s,x)=>s+x.tonnes,0);
+ $('kpiSr').textContent=coal>0?fmt(ob/coal):'—';
+ $('kpiCount').textContent=db.ob.length+db.coal.length+db.recon.length;
+ $('obTable').innerHTML=table(['Periode','Pit','Top → Bottom','Volume (BCM)','Area (ha)','Referensi'],db.ob.slice().reverse().map(x=>`<tr><td>${safe(x.period)}</td><td>${safe(x.pit)}</td><td>${safe(x.topSurface)} → ${safe(x.bottomSurface)}</td><td>${fmt(x.volumeBcm)}</td><td>${fmt(x.areaHa)}</td><td>${safe(x.reference)}</td></tr>`));
+ $('coalTable').innerHTML=table(['Periode','Pit','Seam','Volume (m³)','Density','Recovery','Tonase (ton)'],db.coal.slice().reverse().map(x=>`<tr><td>${safe(x.period)}</td><td>${safe(x.pit)}</td><td>${safe(x.seam)}</td><td>${fmt(x.volumeM3)}</td><td>${fmt(x.density,3)}</td><td>${fmt(x.recoveryFactor*100,1)}%</td><td><b>${fmt(x.tonnes)}</b></td></tr>`));
+ $('reconTable').innerHTML=table(['Periode','Pit','OB plan','OB actual','Deviasi OB','Coal plan','Coal actual','Deviasi coal'],db.recon.slice().reverse().map(x=>`<tr><td>${safe(x.period)}</td><td>${safe(x.pit)}</td><td>${fmt(x.obPlan)}</td><td>${fmt(x.obActual)}</td><td>${fmt(x.obActual-x.obPlan)}</td><td>${fmt(x.coalPlan)}</td><td>${fmt(x.coalActual)}</td><td>${fmt(x.coalActual-x.coalPlan)}</td></tr>`));
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));}));
+$('obForm').addEventListener('submit',e=>{e.preventDefault();db.ob.push({period:$('obPeriod').value.trim(),pit:$('obPit').value.trim(),topSurface:$('obTop').value,bottomSurface:$('obBottom').value,areaHa:num($('obArea').value),volumeBcm:num($('obVolume').value),method:'MineScape export',reference:$('obRef').value,note:$('obNote').value});save();e.target.reset();alert('Data OB tersimpan di perangkat ini.');});
+$('coalForm').addEventListener('submit',e=>{e.preventDefault();const recovery=$('cRecovery').value===''?1:num($('cRecovery').value)/100;if(recovery<0||recovery>1){alert('Recovery factor harus 0–100%.');return;}const vol=num($('cVolume').value),density=num($('cDensity').value);if(density<=0){alert('Density harus lebih besar dari nol.');return;}db.coal.push({period:$('cPeriod').value.trim(),pit:$('cPit').value.trim(),seam:$('cSeam').value.trim(),method:$('cMethod').value,volumeM3:vol,density,recoveryFactor:recovery,tonnes:vol*density*recovery,basis:$('cBasis').value,reference:$('cRef').value});save();e.target.reset();alert('Tonase dihitung dan data tersimpan. Verifikasi basis density/recovery.');});
+$('reconForm').addEventListener('submit',e=>{e.preventDefault();db.recon.push({period:$('rPeriod').value.trim(),pit:$('rPit').value.trim(),obPlan:num($('rObPlan').value),obActual:num($('rObActual').value),coalPlan:num($('rCoalPlan').value),coalActual:num($('rCoalActual').value)});save();e.target.reset();alert('Rekonsiliasi tersimpan.');});
+function download(name,content,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+$('exportAll').onclick=()=>download('aimpa-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(db,null,2),'application/json');
+function csv(rows){return rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');}
+$('exportCsv').onclick=()=>{let lines=['TYPE,PERIOD,PIT,SEAM,OB_BCM,COAL_VOLUME_M3,DENSITY_T_M3,RECOVERY,COAL_TONNES,REFERENCE'];db.ob.forEach(x=>lines.push(csv([['OB',x.period,x.pit,'',x.volumeBcm,'','','','',x.reference]])));db.coal.forEach(x=>lines.push(csv([['COAL',x.period,x.pit,x.seam,'',x.volumeM3,x.density,x.recoveryFactor,x.tonnes,x.reference]])));download('aimpa-summary.csv',lines.join('\n'),'text/csv;charset=utf-8;');};
+$('importJson').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.ob)||!Array.isArray(x.coal)||!Array.isArray(x.recon))throw Error('Struktur backup tidak sesuai');if(!confirm('Ganti data lokal saat ini dengan isi backup?'))return;db=x;save();alert('Backup berhasil diimpor.');}catch(err){alert('Gagal impor: '+err.message)}e.target.value='';});
+function parseCSV(text){const lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/);return lines.map(line=>{let out=[],cur='',q=false;for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'&&line[i+1]==='"'&&q){cur+='"';i++;}else if(c==='"')q=!q;else if(c===','&&!q){out.push(cur);cur='';}else cur+=c;}out.push(cur);return out;});}
+$('importOb').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const rows=parseCSV(await f.text()),h=rows.shift().map(x=>x.trim());let n=0;rows.forEach(r=>{if(!r.length||!r[0])return;const o={};h.forEach((k,i)=>o[k]=r[i]);if(!o.period||!o.pit||!Number.isFinite(Number(o.volumeBcm)))return;db.ob.push({period:o.period,pit:o.pit,topSurface:o.topSurface||'',bottomSurface:o.bottomSurface||'',areaHa:num(o.areaHa),volumeBcm:num(o.volumeBcm),method:o.method||'CSV import',reference:o.reference||'',note:o.note||''});n++;});save();alert(n+' baris OB diimpor.');}catch(err){alert('Gagal membaca CSV: '+err.message)}e.target.value='';});
+$('importCoal').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const rows=parseCSV(await f.text()),h=rows.shift().map(x=>x.trim());let n=0;rows.forEach(r=>{if(!r.length||!r[0])return;const o={};h.forEach((k,i)=>o[k]=r[i]);if(!o.period||!o.pit||!o.seam||!Number.isFinite(Number(o.volumeM3))||!Number.isFinite(Number(o.density)))return;const rec=o.recoveryFactor===''||o.recoveryFactor==null?1:num(o.recoveryFactor);const tonnes=num(o.volumeM3)*num(o.density)*rec;db.coal.push({period:o.period,pit:o.pit,seam:o.seam,method:o.method||'CSV import',volumeM3:num(o.volumeM3),density:num(o.density),recoveryFactor:rec,tonnes,basis:o.basis||'',reference:o.reference||''});n++;});save();alert(n+' baris coal diimpor.');}catch(err){alert('Gagal membaca CSV: '+err.message)}e.target.value='';});
+$('clearAll').onclick=()=>{if(confirm('Yakin menghapus seluruh data lokal? Pastikan backup sudah dibuat.')){db={ob:[],coal:[],recon:[]};save();alert('Data lokal dihapus.');}};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').then(()=>{$('status').textContent='Offline siap';}).catch(()=>{$('status').textContent='Lokal';});
+load();
+</script>
+</body></html>
